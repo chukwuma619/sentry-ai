@@ -10,24 +10,10 @@ import {
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  let body: unknown;
+  const body = await request.json();
 
-  try {
-    body = await request.json();
-    console.log(body);
-  } catch {
-    return NextResponse.json(
-      { error: "Request body must be valid JSON" },
-      { status: 400 },
-    );
-  }
 
-  if (Array.isArray(body)) {
-    return NextResponse.json(
-      { error: "Send one record per request (a single JSON object, not an array)" },
-      { status: 400 },
-    );
-  }
+
 
   let record;
   try {
