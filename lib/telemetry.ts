@@ -27,23 +27,11 @@ export function parseTelemetryBody(body: unknown): TelemetryPayload {
   return result.data;
 }
 
-const DEVICE_TIMESTAMP_RE =
-  /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 
-/** Parses `2026-05-01 16:52:19` from each device reading (one row per request). */
-export function parseRecordedAt(timestamp: string): string {
-  const trimmed = timestamp.trim();
-  if (!DEVICE_TIMESTAMP_RE.test(trimmed)) {
-    throw new Error(
-      `Invalid timestamp: "${timestamp}". Expected YYYY-MM-DD HH:MM:SS`,
-    );
-  }
-  return trimmed;
-}
 
 export function telemetryToInsert(payload: TelemetryPayload) {
   return {
-    recordedAt: parseRecordedAt(payload.timestamp),
+    recordedAt: payload.timestamp,
     user: payload.user,
     state: payload.state,
     bpm: payload.bpm,
