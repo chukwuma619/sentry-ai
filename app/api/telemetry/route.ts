@@ -14,6 +14,7 @@ export async function POST(request: Request) {
 
   try {
     body = await request.json();
+    console.log(body);
   } catch {
     return NextResponse.json(
       { error: "Request body must be valid JSON" },
