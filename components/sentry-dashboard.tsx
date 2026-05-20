@@ -3,6 +3,11 @@
 import { useEffect, useState } from "react";
 
 import type { SentryDataLog } from "@/db/schema";
+import {
+  getSystemStateLabel,
+  getSystemStateTone,
+  SYSTEM_STATE_TONE_STYLES,
+} from "@/lib/system-state";
 
 const POLL_INTERVAL_MS = 5000;
 
@@ -15,13 +20,8 @@ type MetricCard = {
   label: string;
   value: string;
   hint?: string;
+  tone?: keyof typeof SYSTEM_STATE_TONE_STYLES;
 };
-
-function formatRecordedAt(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString();
-}
 
 function formatCoord(value: number) {
   return value.toFixed(6);
@@ -29,9 +29,6 @@ function formatCoord(value: number) {
 
 function buildMetricCards(record: SentryDataLog): MetricCard[] {
   return [
-    { label: "User", value: record.user },
-    { label: "State", value: String(record.state) },
-    { label: "AI Status", value: record.aiStatus },
     { label: "Heart Rate", value: `${record.bpm} bpm` },
     { label: "Body Temp", value: `${record.temp}°C` },
     { label: "Ambient Temp", value: `${record.amb_temp}°C` },
@@ -51,9 +48,15 @@ function buildMetricCards(record: SentryDataLog): MetricCard[] {
   ];
 }
 
-function MetricCardView({ label, value, hint }: MetricCard) {
+function MetricCardView({ label, value, hint, tone }: MetricCard) {
+  const toneStyles = tone ? SYSTEM_STATE_TONE_STYLES[tone] : null;
+
   return (
-    <article className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+    <article
+      className={`rounded-xl border bg-white p-4 shadow-sm dark:bg-zinc-950 ${
+        toneStyles?.card ?? "border-zinc-200 dark:border-zinc-800"
+      }`}
+    >
       <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         {label}
       </p>
@@ -122,6 +125,10 @@ export function SentryDashboard() {
   }, []);
 
   const cards = record ? buildMetricCards(record) : [];
+  const systemStateTone = record ? getSystemStateTone(record.state) : null;
+  const systemStateStyles = systemStateTone
+    ? SYSTEM_STATE_TONE_STYLES[systemStateTone]
+    : null;
 
   return (
     <div className="min-h-full bg-zinc-50 px-4 py-8 font-sans dark:bg-black sm:px-6 lg:px-8">
@@ -129,12 +136,27 @@ export function SentryDashboard() {
         <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-               Live feed
+              Live feed
             </p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
               Sentry Dashboard
             </h1>
-            
+            {record ? (
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <p className="text-lg text-zinc-800 dark:text-zinc-200">
+                  <span className="text-sm font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                    Operator
+                  </span>{" "}
+                  <span className="font-semibold">{record.user}</span>
+                </p>
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
+                  <span className="font-medium text-zinc-500 dark:text-zinc-400">
+                    AI
+                  </span>
+                  {record.aiStatus}
+                </span>
+              </div>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
             <span
@@ -166,6 +188,29 @@ export function SentryDashboard() {
           </div>
         </header>
 
+        {record && systemStateStyles ? (
+          <div
+            className={`mb-6 flex flex-col gap-2 rounded-xl border px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${systemStateStyles.card} bg-white dark:bg-zinc-950`}
+          >
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                System status
+              </p>
+              <p className="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+                {getSystemStateLabel(record.state)}
+              </p>
+            </div>
+            <span
+              className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${systemStateStyles.badge}`}
+            >
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${systemStateStyles.dot}`}
+              />
+              {getSystemStateLabel(record.state)} · {record.state}
+            </span>
+          </div>
+        ) : null}
+
         {error ? (
           <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
             {error}
@@ -186,7 +231,7 @@ export function SentryDashboard() {
             </p>
           </div>
         ) : (
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ">
             {cards.map((card) => (
               <MetricCardView key={card.label} {...card} />
             ))}
