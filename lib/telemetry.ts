@@ -12,6 +12,7 @@ const telemetrySchema = z.object({
   o2: z.string().min(1),
   lat: z.string().min(1),
   lon: z.string().min(1),
+  amb_temp: z.string().min(1),
   ai_status: z.string().min(1),
 });
 
@@ -43,5 +44,6 @@ export function telemetryToInsert(payload: TelemetryPayload) {
     lat: parseFloat(payload.lat),
     lon: parseFloat(payload.lon),
     aiStatus: payload.ai_status,
+    amb_temp: parseFloat(payload.amb_temp),
   };
 }

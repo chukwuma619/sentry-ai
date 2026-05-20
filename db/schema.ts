@@ -20,6 +20,7 @@ export const sentryDataLogs = pgTable("sentry_data_logs", {
   o2: doublePrecision("o2").notNull(),
   lat: doublePrecision("lat").notNull(),
   lon: doublePrecision("lon").notNull(),
+  amb_temp: doublePrecision("amb_temp").notNull(),
   aiStatus: text("ai_status").notNull(),
   ingestedAt: timestamp("ingested_at", { withTimezone: true })
     .defaultNow()
