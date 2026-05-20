@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import type { SentryDataLog } from "@/db/schema";
 
-const POLL_INTERVAL_MS = 2000;
+const POLL_INTERVAL_MS = 5000;
 
 type LatestResponse = {
   data: SentryDataLog | null;
